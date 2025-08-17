@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FRIENDS Quiz — Could This BE Any More Fun?</title>
+  <style>
+    :root{
+      --purple:#6a2e99; /* Monica door */
+      --frame:#ffcc33;  /* Peephole frame */
+      --perk:#0f7b6c;   /* Central Perk green */
+      --sofa:#d77b47;   /* Orange couch */
+      --ink:#222;
+      --bg:#fffaf1;
+      --muted:#666;
+      --right:#2e7d32;
+      --wrong:#b71c1c;
+    }
+    html,body{height:100%;}
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background:
+        radial-gradient(1200px 500px at 20% -10%, rgba(106,46,153,.25), transparent 70%),
+        radial-gradient(1000px 400px at 110% -10%, rgba(15,123,108,.18), transparent 70%),
+        linear-gradient(180deg, #fffdf7, #fff7ea);
+      color:var(--ink);
+    }
+    header{
+      padding:24px 16px 14px;
+      text-align:center;
+    }
+    .brand{
+      display:inline-flex; align-items:center; gap:14px; user-select:none;
+    }
+    .brand .friends{
+      font-weight:800; letter-spacing:.32rem; font-size:clamp(22px,3.2vw,34px);
+    }
+    .dots{display:inline-flex; gap:8px; margin:0 6px;}
+    .dot{width:8px; height:8px; border-radius:50%; display:inline-block}
+    .dot.r{background:#e53935}
+    .dot.b{background:#1e88e5}
+    .dot.y{background:#fdd835}
+    .badge{font-size:12px; padding:4px 8px; border-radius:999px; background:var(--perk); color:#fff}
+
+    .wrap{max-width:960px; margin:0 auto; padding:16px;}
+    .card{
+      background:#fff; border:2px solid #00000010; box-shadow: 0 10px 30px #00000010; border-radius:18px;
+      padding:18px; margin:16px 0;
+    }
+    .intro.card{display:flex; align-items:center; gap:16px}
+
+    .sofa{width:80px; height:50px; flex:0 0 80px}
+    .sofa svg{width:100%; height:100%}
+
+    .q{
+      border-left:6px solid var(--purple); padding:14px 14px 14px 16px; border-radius:12px; background:#faf6ff;
+    }
+    .q:not(:first-child){margin-top:14px}
+    .q h3{margin:.1rem 0 .6rem; font-size:16px}
+    .opts{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    @media (max-width:640px){.opts{grid-template-columns:1fr}}
+
+    label.opt{
+      display:flex; gap:10px; align-items:flex-start; padding:10px; border:1.5px solid #00000014; border-radius:12px; cursor:pointer; background:#fff;
+      transition: transform .05s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    label.opt:hover{transform:translateY(-1px); box-shadow:0 6px 14px #0000000f}
+    input[type=radio]{margin-top:2px}
+
+    .controls{display:flex; gap:12px; justify-content:space-between; align-items:center; margin-top:16px}
+    .left-note{color:var(--muted); font-size:13px}
+
+    button.primary{
+      appearance:none; border:0; background:var(--perk); color:#fff; font-weight:700; padding:12px 18px; border-radius:14px; cursor:pointer;
+      box-shadow:0 10px 18px #0f7b6c33; transition: transform .05s ease, filter .2s ease;
+    }
+    button.primary:disabled{filter:grayscale(.7) brightness(.9); cursor:not-allowed; box-shadow:none}
+    button.primary:not(:disabled):active{transform:translateY(1px)}
+
+    .results{display:none; margin-top:16px}
+    .score{font-size:20px; font-weight:800}
+    .note{font-size:13px; color:var(--muted)}
+
+    .right{border-color:#2e7d3220; background:#f2fff2}
+    .wrong{border-color:#b71c1c22; background:#fff2f2}
+    .ans{margin-top:8px; font-size:13px}
+    .ans .tag{display:inline-block; font-weight:700; padding:2px 6px; border-radius:8px}
+    .tag.ok{background:#e8f5e9; color:var(--right); border:1px solid #2e7d3220}
+    .tag.no{background:#ffebee; color:var(--wrong); border:1px solid #b71c1c22}
+
+    footer{padding:24px; text-align:center; color:#777; font-size:12px}
+    .frame{display:inline-block; padding:2px 8px; border:3px solid var(--frame); border-radius:12px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="friends">
+        F<span class="dots"><span class="dot.r dot"></span><span class="dot.b dot"></span><span class="dot.y dot"></span></span>R<span class="dots"><span class="dot.r dot"></span><span class="dot.b dot"></span><span class="dot.y dot"></span></span>IENDS QUIZ
+      </div>
+      <span class="badge">Central Perk Edition</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro card">
+      <div class="sofa" aria-hidden="true">
+        <!-- Orange couch SVG -->
+        <svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="50" width="160" height="50" rx="12" fill="var(--sofa)" stroke="#a6572e" stroke-width="3"/>
+          <rect x="30" y="25" width="140" height="40" rx="12" fill="var(--sofa)" stroke="#a6572e" stroke-width="3"/>
+          <rect x="34" y="22" width="28" height="20" rx="6" fill="var(--sofa)" stroke="#a6572e" stroke-width="3"/>
+          <rect x="138" y="22" width="28" height="20" rx="6" fill="var(--sofa)" stroke="#a6572e" stroke-width="3"/>
+          <circle cx="55" cy="80" r="5" fill="#a6572e"/>
+          <circle cx="145" cy="80" r="5" fill="#a6572e"/>
+        </svg>
+      </div>
+      <div>
+        <h2 style="margin:0 0 6px">Could this BE any more themed?</h2>
+        <p style="margin:0;color:#555">20 soru, 4 şık. Tüm soruları işaretle, sonra sonucu gör. Cevaplar ancak <span class="frame">tüm sorular bittiğinde</span> açılır.</p>
+      </div>
+    </section>
+
+    <form id="quiz" class="card"></form>
+
+    <div class="controls">
+      <div class="left-note">Hepsini işaretleyince buton aktif olur.</div>
+      <button id="submitBtn" type="button" class="primary" disabled>Skoru Göster</button>
+    </div>
+
+    <section id="results" class="results card"></section>
+  </main>
+
+  <footer>
+    <span>Monica'nın kapısı mor, kalbin rahat olsun 💜</span>
+  </footer>
+
+<script>
+// 20 soru — Friends evrenine hakim olanların bildiği detaylar
+const DATA = [
+  {q:"Chandler'ın ikinci adı nedir?", a:["Maurice","Muriel","Marcel","Yusuf"], c:1},
+  {q:"Monica'nın (numaralar düzeltildikten sonra) daire numarası?", a:["19","20","21","5"], c:1},
+  {q:"Joey'nin peluş pengueninin adı?", a:["Hugsie","Wugsy","Hugsy","Pingu"], c:2},
+  {q:"Ross'un maymununun adı?", a:["Marcus","Marcell","Marcel","Marco"], c:2},
+  {q:"Rachel'ı baloda ekleyen (prom) çocuk kimdi?", a:["Kip Matthews","Chip Mather","Chip Matthews","Kip Mather"], c:2},
+  {q:"Phoebe'nin ikiz kız kardeşinin adı?", a:["Ursula","Alice","Janice","Phoebe Sr."], c:0},
+  {q:"Chandler reklamcılıktan önce ne iş yapıyordu?", a:["İstatistiksel analiz ve veri yeniden yapılandırma","Transponster","Sayı bilimci","Veri koordinatörü"], c:0},
+  {q:"Central Perk'in sarı saçlı yöneticisi?", a:["Günter","Gunther","Gunthor","Guther"], c:1},
+  {q:"Monica'nın havlu kategorisi sayısı?", a:["9","10","11","12"], c:2},
+  {q:"Joey'nin meşhur repliği hangisi?", a:["How ya doing?","How you doin'?","How you doing?","How're you doin?"], c:1},
+  {q:"Phoebe'nin en ünlü şarkısı?", a:["Smelly Dogs","Smelly Cat","Sticky Shoes","Smelly Cats"], c:1},
+  {q:"Ross'un Şükran Günü sandviçinin lakabı?", a:["The Moist Maker","The Moist-Maker","Moist Maker","That Moist Maker"], c:0},
+  {q:"Geller kardeşlerin efsanevi futbol kupası?", a:["The Gleller Cup","The Geller Cup","Geller Trophy","The Geller Cup!"], c:1},
+  {q:"Monica'nın daire kapısının rengi?", a:["Violet","Lavender","Purple","Lilac"], c:2},
+  {q:"Ross'un akademik alanı?", a:["Archaeology","Anthropology","Paleontology","Geology"], c:2},
+  {q:"Ross'un uydurduğu yılbaşı figürü?", a:["Holiday Armadillo","The Holiday Armadillo","Holiday-Armordillo","Holiday Armadilla"], c:1},
+  {q:"TV Guide dergisi kime hitaben gelirdi?", a:["Ms. Chanandler Bong","Miss Chanandler Bong","Miss Chandler Bong","Ms. Chandler Bong"], c:1},
+  {q:"Joey'nin sunmayı denediği çılgın bilgi yarışması?", a:["Bambozzled","Bamboozled","Bamboozzled","Bamboozle"], c:1},
+  {q:"Phoebe'nin alter egosu?", a:["Regina Phalange","Regina Phlange","Regina Falange","Rohat Meric"], c:0},
+  {q:"Ross'un fantezi karakteri (Rachel kıyafetiyle)?", a:["Princess Leila","Princess Leia","Slave Leia","Princess Laya"], c:1},
+];
+
+const quizEl = document.getElementById('quiz');
+const submitBtn = document.getElementById('submitBtn');
+const resultsEl = document.getElementById('results');
+
+// Soruları bas
+DATA.forEach((item, idx)=>{
+  const qBox = document.createElement('div');
+  qBox.className = 'q';
+  const title = document.createElement('h3');
+  title.textContent = `${idx+1}. ${item.q}`;
+  qBox.appendChild(title);
+  const opts = document.createElement('div');
+  opts.className = 'opts';
+  item.a.forEach((opt, i)=>{
+    const id = `q${idx}_o${i}`;
+    const label = document.createElement('label');
+    label.className = 'opt';
+    const input = document.createElement('input');
+    input.type = 'radio'; input.name = `q${idx}`; input.value = i; input.id = id;
+    input.addEventListener('change', checkAllAnswered);
+    const span = document.createElement('span'); span.textContent = opt;
+    label.appendChild(input); label.appendChild(span);
+    opts.appendChild(label);
+  });
+  qBox.appendChild(opts);
+  quizEl.appendChild(qBox);
+});
+
+function checkAllAnswered(){
+  const answered = DATA.every((_, i)=>!!document.querySelector(`input[name=q${i}]:checked`));
+  submitBtn.disabled = !answered;
+}
+
+submitBtn.addEventListener('click', ()=>{
+  // Hesapla ve sonuçları göster
+  let score = 0;
+  const answers = [];
+  DATA.forEach((item, i)=>{
+    const sel = document.querySelector(`input[name=q${i}]:checked`);
+    const pick = sel ? parseInt(sel.value,10) : -1;
+    const ok = pick === item.c;
+    if(ok) score++;
+    answers.push({ok, pick, correct:item.c});
+  });
+
+  // İşaretleri boyayalım ve doğru cevapları yazalım
+  [...document.querySelectorAll('.q')].forEach((box, i)=>{
+    box.classList.remove('right','wrong');
+    box.classList.add(answers[i].ok ? 'right' : 'wrong');
+
+    // Varsa daha önce eklenmiş açıklamayı temizle
+    const old = box.querySelector('.ans'); if(old) old.remove();
+
+    const ans = document.createElement('div'); ans.className='ans';
+    const tag = document.createElement('span'); tag.className = 'tag ' + (answers[i].ok? 'ok':'no');
+    tag.textContent = answers[i].ok ? 'Doğru' : 'Yanlış';
+    ans.appendChild(tag);
+
+    const text = document.createElement('span');
+    const correctText = DATA[i].a[DATA[i].c];
+    if(answers[i].ok){
+      text.textContent = `  ✓ Cevap: ${correctText}`;
+    } else {
+      const your = DATA[i].a[answers[i].pick] ?? '—';
+      text.textContent = `  Senin işaretin: ${your}  •  Doğru: ${correctText}`;
+    }
+    ans.appendChild(text);
+    box.appendChild(ans);
+  });
+
+  // Skoru yaz — istenen notla birlikte
+  resultsEl.style.display = 'block';
+  resultsEl.innerHTML = '';
+  const p = document.createElement('p');
+  p.className = 'score';
+  p.textContent = `Skor: ${score} / ${DATA.length}`;
+  const n = document.createElement('div'); n.className='note';
+  n.textContent = "'' you always gonna be my lobster R''";
+  resultsEl.appendChild(p); resultsEl.appendChild(n);
+
+  confetti();
+  window.scrollTo({top: resultsEl.offsetTop - 20, behavior:'smooth'});
+});
+
+// Mini confetti
+function confetti(){
+  const total = 60; const area = document.body;
+  for(let i=0;i<total;i++){
+    const c = document.createElement('div');
+    c.style.position='fixed'; c.style.top='-10px'; c.style.left=Math.random()*100+'vw';
+    c.style.width='8px'; c.style.height='8px'; c.style.borderRadius:'50%';
+    c.style.background=['#e53935','#1e88e5','#fdd835','#6a2e99','#0f7b6c'][Math.floor(Math.random()*5)];
+    c.style.opacity='0.9'; c.style.zIndex=9999; c.style.pointerEvents='none';
+    area.appendChild(c);
+    const endY = 100 + Math.random()*20;
+    const dur = 2200 + Math.random()*1200;
+    c.animate([
+      { transform:`translateY(0) rotate(0deg)` },
+      { transform:`translateY(${endY}vh) rotate(${Math.random()*720-360}deg)` }
+    ], { duration: dur, easing:'cubic-bezier(.22,1,.36,1)' });
+    setTimeout(()=>c.remove(), dur+50);
+  }
+}
+</script>
+</body>
+</html>
